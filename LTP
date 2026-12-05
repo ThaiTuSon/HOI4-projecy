@@ -1,0 +1,70 @@
+# ---------- Đếm tổng số slot xây dựng của state ----------
+# Tổng slot = slot còn trống + số công trình đang chiếm slot
+seg_count_free_slots = {
+	set_temp_variable = { seg_free_slots = 0 }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 0  include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 1  include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 2  include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 3  include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 4  include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 5  include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 6  include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 7  include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 8  include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 9  include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 10 include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 11 include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 12 include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 13 include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+	if = { limit = { free_building_slots = { building = industrial_complex size > 14 include_locked = yes } } add_to_temp_variable = { seg_free_slots = 1 } }
+}
+
+calculate_trade_power = {
+    set_temp_variable = { MIL = arms_factory_level}
+    set_temp_variable = { CIV = industrial_complex_level}
+    set_temp_variable = { DOCK = building_level@dockyard}
+    set_temp_variable = { RUB = building_level@synthetic_refinery}
+    multiply_temp_variable = { CIV = 8 }
+    add_to_temp_variable = { CIV = MIL }
+    add_to_temp_variable = { CIV = DOCK }
+    add_to_temp_variable = { CIV = RUB }
+    set_temp_variable = { IP = CIV}
+
+    set_temp_variable = { SPk = state_population_k}
+    multiply_temp_variable = { SPk = 0.01}
+    add_to_temp_variable = { SPk = 10}
+    
+    # BuildingSlot = slot trống + công trình chiếm slot 
+    seg_count_free_slots = yes
+    add_to_temp_variable = { CIV = MIL }
+    add_to_temp_variable = { CIV = DOCK }
+    add_to_temp_variable = { CIV = RUB }
+    set_temp_variable = { seg_used_slot = CIV}
+	set_temp_variable = { seg_building_slot = seg_free_slots }
+	add_to_temp_variable = { seg_building_slot = seg_used_slot }
+
+    # StateValue = 10 + 4*slot + 0.01*Pk
+    multiply_temp_variable = { seg_building_slot = 4 }
+    add_to_temp_variable = { SPk = seg_building_slot }
+    multiply_temp_variable = { SPk = 0.3}
+    set_temp_variable = { SV = SPk }
+
+    # Other
+    set_temp_variable = { AIR = building_level@air_base  }
+    set_temp_variable = { PORT = building_level@naval_base  }
+    set_temp_variable = { Road = infrastructure_level}
+    add_to_temp_variable = { AIR = PORT}
+    add_to_temp_variable = { AIR = Road}
+    multiply_temp_variable = { AIR = 0.5}
+    set_temp_variable = { O = AIR}
+
+    # Trade effeciency
+    set_temp_variable = { TE = 1 }
+
+    # final calculation
+    add_to_temp_variable = { IP = SV}
+    add_to_temp_variable = { IP = O}
+    multiply_temp_variable = { IP = TE}
+    set_variable = { LTP = IP}
+
+}
